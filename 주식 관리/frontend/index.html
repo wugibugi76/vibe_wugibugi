@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Penny Stock AI-Trader</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-dark: #0f172a; /* deeper blue for intense vibe */
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --border-card: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b; /* Amber warning/gold color matching penny stocks */
+      --accent-hover: #d97706;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 20% 0%, rgba(245, 158, 11, 0.15) 0px, transparent 50%),
+        radial-gradient(at 80% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 1100px; margin: 0 auto; padding: 2rem;
+      display: flex; flex-direction: column; gap: 2rem;
+    }
+
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.5rem;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .header h1 {
+      font-size: 1.8rem; font-weight: 800;
+      background: linear-gradient(to right, #fcd34d, #f59e0b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem; color: var(--text-muted); margin-bottom: 2rem;
+      animation: fadeIn 0.7s ease-out backwards;
+    }
+
+    .glass-card {
+      background: var(--bg-card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-card); border-radius: 1rem; padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeIn 0.6s ease-out backwards;
+    }
+
+    .glass-card:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+    .grid-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+    @media (max-width: 900px) { .grid-layout { grid-template-columns: 1fr; } }
+
+    .card-title {
+      font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 700; }
+    .text-xl { font-size: 1.5rem; }
+
+    .asset-summary {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;
+    }
+    .asset-item { display: flex; flex-direction: column; background: rgba(0,0,0,0.25); padding: 1rem; border-radius: 0.5rem; border: 1px solid rgba(255,255,255,0.05); }
+    .asset-label { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+    
+    .portfolio-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .portfolio-item {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; align-items: center;
+      padding: 1rem; background: rgba(255, 255, 255, 0.03); border-radius: 0.5rem;
+      transition: background 0.2s; border: 1px solid rgba(255,255,255,0.02);
+    }
+    .portfolio-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.2rem; }
+    .form-group label { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+    input[type="number"] {
+      background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-card); color: white;
+      padding: 0.8rem; border-radius: 0.5rem; font-size: 1rem; outline: none; transition: border-color 0.2s;
+    }
+    input[type="number"]:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--accent); color: #000; border: none; padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem; font-size: 1rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s ease; width: 100%; display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+    }
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-danger { background: rgba(239, 68, 68, 0.9); color: white; }
+    .btn-danger:hover { background: #dc2626; color: white;}
+    .btn-success { background: var(--success); color: white;}
+    .btn-success:hover { background: #059669; color: white;}
+
+    .log-list { display: flex; flex-direction: column; gap: 0.75rem; max-height: 350px; overflow-y: auto; padding-right: 0.5rem; }
+    .log-list::-webkit-scrollbar { width: 6px; }
+    .log-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
+    .log-item {
+      font-size: 0.85rem; padding: 0.75rem; background: rgba(0, 0, 0, 0.2);
+      border-radius: 0.5rem; border-left: 3px solid var(--text-muted);
+      animation: fadeIn 0.3s ease-out;
+    }
+    .log-item.buy { border-left-color: var(--accent); }
+    .log-item.sell { border-left-color: var(--danger); }
+
+    .status-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; transition: all 0.3s; }
+    .status-active { background: rgba(16, 185, 129, 0.2); color: var(--success); box-shadow: 0 0 12px rgba(16, 185, 129, 0.4); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status-inactive { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .tag { background: rgba(255,255,255,0.1); padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;}
+    
+    /* [NEW] Memo Modal CSS */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px);
+      display: none; justify-content: center; align-items: center; z-index: 1000;
+      animation: fadeIn 0.15s;
+    }
+    .modal-content {
+      background: var(--bg-card); border: 1px solid var(--border-card);
+      border-radius: 1rem; padding: 2rem; width: 90%; max-width: 500px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    .modal-content textarea {
+      width: 100%; height: 160px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+      color: white; padding: 1rem; border-radius: 0.5rem; outline: none; margin-top: 1rem;
+      resize: vertical; font-size: 0.95rem; line-height: 1.5; box-sizing: border-box;
+    }
+    .modal-content textarea:focus { border-color: var(--accent); }
+    .modal-footer { display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: flex-end; }
+    
+    @keyframes flashText {
+      0% { color: #facc15; text-shadow: 0 0 15px #facc15; }
+      100% { text-shadow: none; }
+    }
+    .flash-update { animation: flashText 0.8s ease-out; display: inline-block; }
+  </style>
+</head>
+<body>
+  <!-- [NEW] Memo Modal Overlay -->
+  <div class="modal-overlay" id="memoModal">
+    <div class="modal-content">
+      <h2 style="font-size:1.3rem; margin-bottom:0.3rem; color:var(--text-main);"><span id="memoTitle">종목 메모</span></h2>
+      <p style="font-size:0.85rem; color:var(--text-muted);">이 종목에 대한 복기 기록(오답노트)을 남겨보세요.</p>
+      <input type="hidden" id="memoSymbol">
+      <textarea id="memoText" placeholder="예: 상장폐지 주의, 거래량 급등 시 재진입 예정 등..."></textarea>
+      <div class="modal-footer">
+        <button class="btn" style="background: rgba(255,255,255,0.1); color: white;" onclick="closeMemoModal()">취소</button>
+        <button class="btn btn-success" onclick="saveMemo()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <div>
+      <header class="header">
+        <h1><i data-lucide="zap"></i> Penny Stock AI-Trader</h1>
+        <div style="display:flex; justify-content:center; align-items:center;">
+          <!-- [NEW] KIS API 15초 감지 레이더 인디케이터 -->
+          <div id="kisHealthBadge" class="status-badge status-inactive" style="margin-right: 0.5rem; border-radius:4px; transition: all 0.3s;" title="한국투자증권 실전 매매 통신 상태망 (15초 쿨타임 캐싱)">
+            <div id="kisHealthDot" style="width: 8px; height: 8px; border-radius: 50%; background: gray; transition: all 0.3s; margin-right: 0.2rem;"></div>
+            <span id="kisHealthText" style="font-size: 0.75rem; font-weight: bold;">점검 대기</span>
+          </div>
+          <div id="tradeModeBadge" class="status-badge status-inactive" style="margin-right: 0.5rem; border-radius:4px;"><i data-lucide="shield"></i> 모드 확인중</div>
+          <div id="statusBadge" class="status-badge status-inactive"><div style="width: 8px; height: 8px; border-radius: 50%; background: currentColor;"></div> 연결중...</div>
+        </div>
+      </header>
+      <div class="subtitle">1,000원 ~ 2,000원 대의 유망한 국내 소형주를 스캐닝하여 고수익 변동성 매매를 실행합니다.</div>
+    </div>
+    
+    <div class="grid-layout">
+      <!-- Left Column -->
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Dashboard -->
+        <div id="alertBanner" class="glass-card" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); padding: 1rem; margin-bottom: -1rem; transition: all 0.3s; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);">
+          <div style="color: #fca5a5; font-weight: bold; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem;">
+            <i data-lucide="alert-triangle" style="color: var(--danger)"></i> ⚠️ 자금 부족 경고: 예수금을 10만 원 이상 확보하세요!
+          </div>
+        </div>
+
+        <!-- [NEW] 승률 및 손익비 대시보드 (Win Rate & P/L Ratio) -->
+        <div class="glass-card" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; text-align: center; border-color: rgba(16, 185, 129, 0.3); padding: 1.2rem;">
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight:bold; margin-bottom: 0.3rem;">총 전투 횟수</span>
+            <span id="statTotalTrades" style="font-size: 1.5rem; font-weight: 800; color: #f8fafc;">0회</span>
+          </div>
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight:bold; margin-bottom: 0.3rem;">알고리즘 누적 승률</span>
+            <span id="statWinRate" style="font-size: 1.5rem; font-weight: 800; color: var(--accent);">0%</span>
+          </div>
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight:bold; margin-bottom: 0.3rem;">평균 익절액 (Win)</span>
+            <span id="statAvgWin" style="font-size: 1.5rem; font-weight: 800; color: #ef4444;">0 원</span>
+          </div>
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight:bold; margin-bottom: 0.3rem;">평균 손절액 (Loss)</span>
+            <span id="statAvgLoss" style="font-size: 1.5rem; font-weight: 800; color: #3b82f6;">0 원</span>
+          </div>
+        </div>
+
+        <div class="glass-card" style="animation-delay: 0.1s;">
+          <h2 class="card-title"><i data-lucide="wallet" style="color: var(--accent)"></i> 완충 계좌 모니터링 <span id="totalAssets" style="font-size: 0.9em; margin-left: auto; color: var(--text-muted);"></span></h2>
+          
+          <div class="asset-summary">
+            <div class="asset-item" id="krwBox" style="transition: all 0.3s;">
+              <span class="asset-label" style="display:flex; justify-content:space-between; align-items:center;">
+                현재 증권계좌 예수금 (KRW)
+                <a id="tossLink" href="#" style="background:#0050FF; color:white; text-decoration:none; border:none; border-radius:4px; padding:0.3rem 0.6rem; font-size:0.75rem; cursor:pointer; font-weight:bold; display:flex; align-items:center; gap: 0.3rem;"><i data-lucide="smartphone" style="width:14px; height:14px;"></i> 예수금 입금하기</a>
+              </span>
+              <span class="text-xl font-bold" id="krwBalance" style="transition: color 0.3s; display: inline-block;">0 원</span>
+            </div>
+            <div class="asset-item" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3);">
+              <span class="asset-label" style="color: var(--accent)">보유 소형주 총 평가액</span>
+              <span class="text-xl font-bold" style="color: var(--text-main); display: inline-block;" id="krwEval">0 원</span>
+            </div>
+          </div>
+
+          <h3 class="card-title" style="font-size: 1.1rem; margin-top: 1rem; color: #cbd5e1;">
+            <i data-lucide="pie-chart" style="color: var(--accent)"></i> 현재 운용중인 종목
+          </h3>
+          
+          <div class="portfolio-list" id="portfolioListKR"></div>
+        </div>
+
+        <!-- Trade Logs -->
+        <div class="glass-card" style="animation-delay: 0.2s;">
+          <h2 class="card-title"><i data-lucide="activity" style="color: var(--accent)"></i> AI 변동성 매매 체결 기록</h2>
+          <div class="log-list" id="logList">
+            <p class="text-muted text-center" style="padding: 2rem;">거래 내역이 없습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Config Panel -->
+      <div class="glass-card" style="animation-delay: 0.3s; height: fit-content; border-top: 4px solid var(--accent);">
+        <h2 class="card-title"><i data-lucide="activity-square" style="color: var(--accent)"></i> 전략 설정</h2>
+        <div style="margin-bottom: 2rem;">
+          <button id="toggleBotBtn" class="btn btn-success" onclick="toggleBot()">
+            <i data-lucide="play"></i> 소형주 스캐닝 시작
+          </button>
+        </div>
+        <div id="configForm">
+          <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.6;">
+            * 이 봇은 1000~2000원 대의 종목만을 노립니다.<br>
+            * 변동성이 크므로 손절선을 보수적으로 잡으세요.
+          </p>
+          <div class="form-group">
+            <label>목표 익절 라인 (%) <span class="tag">기본: +5%</span></label>
+            <input type="number" id="profitRate" step="0.1" value="5.0">
+          </div>
+          <div class="form-group">
+            <label>강제 손절 라인 (%) <span class="tag">권장: -3%</span></label>
+            <input type="number" id="lossRate" step="0.1" value="-3.0">
+          </div>
+          <button class="btn" onclick="saveConfig()" style="margin-top: 1rem;"><i data-lucide="save"></i> 전략 업데이트</button>
+        </div>
+      </div>
+      
+      <!-- Bank Account Direct Link Section -->
+      <div class="glass-card" style="margin-top: 2rem; border-top: 4px solid var(--success);">
+        <h2 class="card-title"><i data-lucide="smartphone" style="color: var(--success)"></i> 모바일 뱅킹 다이렉트 연동</h2>
+        <div class="form-group">
+          <label>송금 수취 은행명</label>
+          <input type="text" id="bankName" placeholder="예: 토스뱅크, 한국투자">
+        </div>
+        <div class="form-group">
+          <label>딥링크 연동 계좌번호 <span class="text-danger" style="font-size: 0.75rem">(숫자만 입력)</span></label>
+          <input type="password" id="bankAccount" placeholder="보안 유지 작동중">
+        </div>
+        <div class="form-group">
+          <label>버튼 클릭 시 1회 기본 충전액(원)</label>
+          <input type="number" id="bankAmount" placeholder="예: 50000">
+        </div>
+        <button class="btn btn-success" onclick="saveBankConfig()" style="margin-top: 1rem;"><i data-lucide="link"></i> 시스템에 내 계좌 저장</button>
+      </div>
+      
+      <!-- KIS Real Trade API Section -->
+      <div class="glass-card" style="margin-top: 2rem; border-top: 4px solid #ef4444;">
+        <h2 class="card-title"><i data-lucide="key" style="color: #ef4444"></i> 한국투자증권 실전 매매 연동</h2>
+        <div class="form-group">
+          <label>실투자 제어 스위치 (현재 상태)</label>
+          <select id="tradeModeSelect" style="width: 100%; padding: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: var(--text-color); margin-bottom: 1rem; cursor: pointer; display: block;">
+            <option value="MOCK" selected>🟢 가상 모의 투자 (안전 시뮬레이션)</option>
+            <option value="REAL" style="color: red; font-weight: bold;">🚨 실전 계좌 주문 (20주 한도)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>KIS APP KEY (앱키)</label>
+          <input type="password" id="kisAppKey" placeholder="미등록 (API 앱키를 입력하세요)">
+        </div>
+        <div class="form-group">
+          <label>KIS APP SECRET (시크릿키)</label>
+          <input type="password" id="kisSecretKey" placeholder="미등록 (API 시크릿키를 입력하세요)">
+        </div>
+        <div class="form-group">
+          <label>종합계좌번호 (예: 12345678-01)</label>
+          <input type="password" id="kisAccount" placeholder="숫자 10자리 입력 (- 생략 가능)">
+        </div>
+        <button class="btn btn-danger" onclick="saveKisConfig()" style="margin-top: 1rem;"><i data-lucide="save"></i> 실전 API 인증 및 모드 저장</button>
+      </div>
+      
+      <!-- [NEW] Discord Webhook Config Section -->
+      <div class="glass-card" style="margin-top: 2rem; border-top: 4px solid #5865F2;">
+        <h2 class="card-title"><i data-lucide="message-square" style="color: #5865F2"></i> Discord 실시간 알림망 연동</h2>
+        <div class="form-group">
+          <label>Discord Webhook URL</label>
+          <input type="password" id="discordWebhookUrl" placeholder="https://discord.com/api/webhooks/... (URL 입력)">
+        </div>
+        <button class="btn" style="background: rgba(88, 101, 242, 0.2); color:#5865F2; border:1px solid #5865F2; width:100%; margin-top: 1rem;" onclick="saveDiscordConfig()"><i data-lucide="bell-ring"></i> 채널 연동 및 테스트 발송</button>
+      </div>
+
+      <!-- 누적 실현 손익 요약 Section -->
+      <div class="glass-card" style="margin-top: 2rem; border-top: 4px solid var(--accent);">
+        <h2 class="card-title"><i data-lucide="bar-chart-2" style="color: var(--accent)"></i> 종목별 누적 실현손익 현황</h2>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>매매 횟수</th>
+                <th>종목명</th>
+                <th style="text-align: right;">누적 실현손익</th>
+              </tr>
+            </thead>
+            <tbody id="profitSummaryTableBody">
+              <tr><td colspan="3" class="empty-state">로딩중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    let currentConfig = null;
+    const API_BASE = '/api';
+
+    // Start with Initial Invest Amount (50,000 KRW for beginner)
+    const INITIAL_TOTAL_KRW = 50000;
+
+    async function fetchDashboard() {
+      try {
+        const res = await fetch(`${API_BASE}/portfolio`);
+        const data = await res.json();
+        
+        const totalAssetsEl = document.getElementById('totalAssets');
+        const newTotalAssets = `총 자산: ${data.total_assets_krw.toLocaleString()}원`;
+        if(totalAssetsEl.innerText !== newTotalAssets && totalAssetsEl.innerText !== "") {
+            totalAssetsEl.innerText = newTotalAssets;
+            totalAssetsEl.classList.remove('flash-update');
+            void totalAssetsEl.offsetWidth; // Reflow
+            totalAssetsEl.classList.add('flash-update');
+        } else {
+            totalAssetsEl.innerText = newTotalAssets;
+        }
+        
+        const balEl = document.getElementById('krwBalance');
+        const boxEl = document.getElementById('krwBox');
+        const alertEl = document.getElementById('alertBanner');
+        
+        const newBal = `${data.balance_krw.toLocaleString()} 원`;
+        if(balEl.innerText !== newBal && balEl.innerText !== "0 원" && balEl.innerText !== "") {
+            balEl.innerText = newBal;
+            balEl.classList.remove('flash-update');
+            void balEl.offsetWidth;
+            balEl.classList.add('flash-update');
+        } else {
+            balEl.innerText = newBal;
+        }
+
+        document.getElementById('tossLink').href = data.deposit_link;
+        
+        // 10만원 미만 경고 시스템 작동
+        if(data.is_fund_low) {
+            alertEl.style.display = 'block';
+            balEl.style.color = '#fca5a5';
+            boxEl.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+            boxEl.style.background = 'rgba(239, 68, 68, 0.1)';
+        } else {
+            alertEl.style.display = 'none';
+            balEl.style.color = 'var(--text-main)';
+            boxEl.style.borderColor = 'rgba(255,255,255,0.05)';
+            boxEl.style.background = 'rgba(0,0,0,0.25)';
+        }
+
+        const evalEl = document.getElementById('krwEval');
+        const newEval = `${data.total_eval_krw.toLocaleString()} 원`;
+        if(evalEl.innerText !== newEval && evalEl.innerText !== "0 원" && evalEl.innerText !== "") {
+            evalEl.innerText = newEval;
+            evalEl.classList.remove('flash-update');
+            void evalEl.offsetWidth;
+            evalEl.classList.add('flash-update');
+        } else {
+            evalEl.innerText = newEval;
+        }
+
+        const listKR = document.getElementById('portfolioListKR');
+        
+        const krItems = data.positions; // Only KR inside mock_broker now.
+
+        const renderItem = (pos) => {
+          return `
+            <div class="portfolio-item">
+              <div>
+                <div class="font-bold">${pos.name} <span class="text-muted" style="font-size: 0.7rem">${pos.symbol}</span></div>
+                <div class="text-accent" style="font-size: 0.8rem; font-weight:600;">${pos.qty}주 보유</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="text-muted" style="font-size: 0.8rem">현재 시세</div>
+                <div class="font-bold">${pos.current_price.toLocaleString()}</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="text-muted" style="font-size: 0.8rem">매입 단가</div>
+                <div class="font-bold">${pos.avg_price.toLocaleString()}</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="text-muted" style="font-size: 0.8rem">수익률</div>
+                <div class="font-bold ${pos.profit_rate >= 0 ? 'text-danger' : 'text-success'}">
+                  ${pos.profit_rate >= 0 ? '▲' : '▼'} ${pos.profit_rate.toFixed(2)}%
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        listKR.innerHTML = krItems.length === 0 ? '<p class="text-muted" style="font-size:0.9rem; padding: 1rem; background:rgba(0,0,0,0.2); border-radius:0.5rem;">현재 스캐닝 대기중... (보유 주식 없음)</p>' : krItems.map(p => renderItem(p)).join('');
+        
+      } catch(e) {}
+    }
+
+    async function fetchLogs() {
+      try {
+        const res = await fetch(`${API_BASE}/logs`);
+        const data = await res.json();
+        const listEl = document.getElementById('logList');
+        
+        if(data.logs.length === 0) {
+          listEl.innerHTML = '<p class="text-muted text-center" style="padding: 2rem;">최근 체결된 변동성 내역이 없습니다.</p>';
+        } else {
+          listEl.innerHTML = data.logs.map(log => {
+            const isBuy = log.trade_type === 'BUY';
+            const logClass = isBuy ? 'buy' : 'sell';
+            const timeStr = new Date(log.timestamp).toLocaleTimeString();
+            return `
+              <div class="log-item ${logClass}">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                  <span class="font-bold">[${timeStr}] ${log.symbol} <span style="font-size: 0.75rem; background: ${isBuy?'var(--accent)':'var(--danger)'}; color: ${isBuy?'#000':'#fff'}; padding: 0.1rem 0.3rem; border-radius: 3px; font-weight:800; margin-left: 0.3rem;">${log.trade_type}</span></span>
+                  <span class="${isBuy ? 'text-accent' : 'text-danger'} font-bold">
+                    ${log.price.toLocaleString()}원 × ${log.quantity}주
+                  </span>
+                </div>
+                <div class="text-muted" style="font-size: 0.8rem; margin-top: 0.2rem;">
+                  사유: ${log.reason}
+                  ${(!isBuy && log.profit_loss !== 0) ? `<span class="${log.profit_loss > 0 ? 'text-danger' : 'text-success'}" style="margin-left: 0.5rem; font-weight:bold;">(차익: ${log.profit_loss.toLocaleString()})</span>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch(e) {}
+    }
+
+    async function fetchConfig() {
+      try {
+        const res = await fetch(`${API_BASE}/config`);
+        currentConfig = await res.json();
+        
+        const badge = document.getElementById('statusBadge');
+        const modeBadge = document.getElementById('tradeModeBadge');
+        const btn = document.getElementById('toggleBotBtn');
+        const form = document.getElementById('configForm');
+
+        if(currentConfig.trade_mode === "REAL") {
+             modeBadge.className = 'status-badge';
+             modeBadge.style.background = 'rgba(239, 68, 68, 0.2)';
+             modeBadge.style.color = '#fca5a5';
+             modeBadge.style.border = '1px solid currentColor';
+             modeBadge.innerHTML = `<i data-lucide="siren"></i> 🚨 실전 투자 모드 (10주 제한)`;
+        } else {
+             modeBadge.className = 'status-badge';
+             modeBadge.style.background = 'rgba(56, 189, 248, 0.2)';
+             modeBadge.style.color = '#38bdf8';
+             modeBadge.style.border = '1px solid currentColor';
+             modeBadge.innerHTML = `<i data-lucide="shield-check"></i> 🟢 가상 모의 모드`;
+        }
+
+        if(currentConfig.is_running) {
+          badge.className = 'status-badge status-active';
+          badge.innerHTML = `<div style="width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor;"></div> 스캐닝 가동중`;
+          btn.className = 'btn btn-danger';
+          btn.innerHTML = `<i data-lucide="square"></i> 긴급 매매 중지`;
+          form.style.opacity = '0.5';
+          form.style.pointerEvents = 'none';
+        } else {
+          badge.className = 'status-badge status-inactive';
+          badge.innerHTML = `<div style="width: 8px; height: 8px; border-radius: 50%; background: currentColor;"></div> 매매 정지됨`;
+          btn.className = 'btn btn-success';
+          btn.innerHTML = `<i data-lucide="play"></i> 소형주 스캐닝 시작`;
+          form.style.opacity = '1';
+          form.style.pointerEvents = 'auto';
+          document.getElementById('profitRate').value = currentConfig.target_profit_rate;
+          document.getElementById('lossRate').value = currentConfig.stop_loss_rate;
+        }
+        lucide.createIcons();
+      } catch(e) {}
+    }
+
+    async function updateConfig(isRunning) {
+      const profit = parseFloat(document.getElementById('profitRate').value);
+      const loss = parseFloat(document.getElementById('lossRate').value);
+      await fetch(`${API_BASE}/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          is_running: isRunning,
+          target_profit_rate: profit,
+          stop_loss_rate: loss
+        })
+      });
+      fetchConfig();
+    }
+
+    function toggleBot() {
+      if(!currentConfig) return;
+      updateConfig(!currentConfig.is_running);
+    }
+
+    function saveConfig() {
+      if(!currentConfig) return;
+      updateConfig(currentConfig.is_running);
+    }
+
+    async function fetchBankConfig() {
+      try {
+        const res = await fetch(`${API_BASE}/bank-config`);
+        const data = await res.json();
+        document.getElementById('bankName').value = data.bank_name;
+        document.getElementById('bankAccount').value = data.account_num;
+        document.getElementById('bankAmount').value = data.amount;
+      } catch(e) {}
+    }
+
+    async function saveBankConfig() {
+      const bname = document.getElementById('bankName').value;
+      const baccount = document.getElementById('bankAccount').value;
+      const bamount = document.getElementById('bankAmount').value;
+      
+      try {
+        const res = await fetch(`${API_BASE}/bank-config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bank_name: bname, account_num: baccount, amount: bamount })
+        });
+        const data = await res.json();
+        alert(data.message);
+        fetchDashboard(); // 바로 딥링크 새로고침
+      } catch(e) {
+        alert("계좌 연동에 실패했습니다.");
+      }
+    }
+
+    async function fetchKisConfig() {
+      try {
+        const res = await fetch(`${API_BASE}/kis-config`);
+        const data = await res.json();
+        
+        document.getElementById('tradeModeSelect').value = data.trade_mode;
+        
+        if (data.has_api_key) document.getElementById('kisAppKey').placeholder = "******** (등록됨)";
+        if (data.has_secret_key) document.getElementById('kisSecretKey').placeholder = "******** (등록됨)";
+        if (data.has_account_num) document.getElementById('kisAccount').placeholder = "******** (등록됨)";
+      } catch(e) {}
+    }
+
+    async function saveKisConfig() {
+      const mode = document.getElementById('tradeModeSelect').value;
+      const ak = document.getElementById('kisAppKey').value;
+      const sk = document.getElementById('kisSecretKey').value;
+      const ac = document.getElementById('kisAccount').value;
+      
+      try {
+        const res = await fetch(`${API_BASE}/kis-config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ trade_mode: mode, api_key: ak, secret_key: sk, account_num: ac })
+        });
+        const data = await res.json();
+        alert(data.message);
+        
+        // 입력창 초기화
+        document.getElementById('kisAppKey').value = "";
+        document.getElementById('kisSecretKey').value = "";
+        document.getElementById('kisAccount').value = "";
+        
+        fetchKisConfig();
+        fetchConfig(); // 뱃지 등을 위해 갱신
+      } catch(e) {
+        alert("API 설정 저장에 실패했습니다.");
+      }
+    }
+
+    // [NEW] Discord Config Fetch / Save
+    async function fetchDiscordConfig() {
+      try {
+        const res = await fetch(`${API_BASE}/config/discord`);
+        const data = await res.json();
+        if(data.webhook_url) {
+            document.getElementById('discordWebhookUrl').value = data.webhook_url;
+        }
+      } catch(e) {}
+    }
+
+    async function saveDiscordConfig() {
+        const url = document.getElementById('discordWebhookUrl').value;
+        try {
+            const res = await fetch(`${API_BASE}/config/discord`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({webhook_url: url})
+            });
+            const data = await res.json();
+            alert(data.message);
+            fetchDiscordConfig();
+        } catch(e) {
+            alert("디스코드 연동 데이터 저장에 실패했습니다.");
+        }
+    }
+
+    async function depositFunds(amount) {
+      await fetch(`${API_BASE}/deposit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: amount })
+      });
+      alert('가상 증권 계좌에 ' + amount.toLocaleString() + '원이 성공적으로 입금되었습니다!');
+      fetchDashboard();
+    }
+
+    setInterval(() => {
+      fetchDashboard();
+      fetchLogs();
+    }, 1000);
+
+    async function fetchProfitSummary() {
+      try {
+        const res = await fetch(`${API_BASE}/profit-summary`);
+        const data = await res.json();
+        const tbody = document.getElementById('profitSummaryTableBody');
+        tbody.innerHTML = '';
+        
+        if(data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" class="empty-state">아직 수익/손절 실현된 기록이 없습니다.</td></tr>`;
+          return;
+        }
+
+        data.forEach(item => {
+          const color = item.total_profit > 0 ? "text-danger" : (item.total_profit < 0 ? "text-primary" : "");
+          const sign = item.total_profit > 0 ? "+" : "";
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.trade_count}회</td>
+            <td>${item.name} (${item.symbol})</td>
+            <td style="text-align: right;" class="${color}">
+              <div style="display:flex; justify-content:flex-end; align-items:center;">
+                ${sign}${item.total_profit.toLocaleString()}원
+                <button onclick="openMemoModal('${item.symbol}', '${item.name}')" style="background:transparent; border:none; cursor:pointer; font-size:1.1rem; margin-left:8px;" title="매매 복기(자필 메모)">📝</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch(e) { }
+    }
+
+    // --- [NEW] 매매 복기 모달 제어 함수군 ---
+    async function openMemoModal(symbol, name) {
+      document.getElementById('memoSymbol').value = symbol;
+      document.getElementById('memoTitle').innerText = `📝 ${name} (${symbol})`;
+      document.getElementById('memoText').value = "데이터 불러오는 중...";
+      document.getElementById('memoModal').style.display = 'flex';
+      
+      try {
+        const res = await fetch(`${API_BASE}/memo/${symbol}`);
+        if(res.ok) {
+            const data = await res.json();
+            document.getElementById('memoText').value = data.memo_text || "";
+        }
+      } catch(e) {
+        document.getElementById('memoText').value = "";
+      }
+    }
+
+    function closeMemoModal() {
+      document.getElementById('memoModal').style.display = 'none';
+      document.getElementById('memoText').value = "";
+    }
+
+    async function saveMemo() {
+      const symbol = document.getElementById('memoSymbol').value;
+      const text = document.getElementById('memoText').value;
+      try {
+        const res = await fetch(`${API_BASE}/memo/${symbol}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ memo_text: text })
+        });
+        const data = await res.json();
+        if(data.success) {
+          closeMemoModal();
+        } else {
+          alert("저장 실패: " + data.message);
+        }
+      } catch(e) {
+        alert("메모 영구 저장에 실패했습니다.");
+      }
+    }
+    // ------------------------------------
+
+    // 통계(승률/손익비) 패치
+    async function fetchTradingStats() {
+      try {
+        const res = await fetch(`${API_BASE}/trading-stats`);
+        if(!res.ok) return;
+        const stats = await res.json();
+        
+        document.getElementById('statTotalTrades').innerText = `${stats.total_trades}회`;
+        document.getElementById('statWinRate').innerText = `${stats.win_rate}%`;
+        document.getElementById('statAvgWin').innerText = `${stats.avg_win.toLocaleString()} 원`;
+        document.getElementById('statAvgLoss').innerText = `${stats.avg_loss.toLocaleString()} 원`;
+        
+        // Dynamic Color
+        if(stats.win_rate >= 50) {
+            document.getElementById('statWinRate').style.color = "#ef4444"; // 빨간색(수익)
+        } else if(stats.win_rate > 0) {
+            document.getElementById('statWinRate').style.color = "#3b82f6"; // 파란색(손실권)
+        }
+      } catch(e) {}
+    }
+
+    // --- KIS API 백엔드 15초 주기 건강(헬스) 체크 스크립트 ---
+    async function fetchKisHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/health/kis`);
+        const data = await res.json();
+        const badge = document.getElementById('kisHealthBadge');
+        const dot = document.getElementById('kisHealthDot');
+        const txt = document.getElementById('kisHealthText');
+        
+        txt.innerText = data.message;
+        
+        if (data.status === "OK") {
+            dot.style.background = "#10b981"; // 쨍한 그린
+            dot.style.boxShadow = "0 0 8px #10b981";
+            badge.style.borderColor = "rgba(16, 185, 129, 0.4)";
+            badge.style.color = "var(--success)";
+            badge.style.background = "rgba(16, 185, 129, 0.1)";
+        } else {
+            dot.style.background = "#ef4444"; // 강렬한 레드
+            dot.style.boxShadow = "0 0 8px #ef4444";
+            badge.style.borderColor = "rgba(239, 68, 68, 0.4)";
+            badge.style.color = "var(--danger)";
+            badge.style.background = "rgba(239, 68, 68, 0.1)";
+        }
+      } catch(e) {}
+    }
+
+    setInterval(fetchDashboard, 1000);
+    setInterval(fetchLogs, 1000);
+    setInterval(fetchTradingStats, 1000);
+    setInterval(fetchKisHealth, 3000); // 3초마다 프론트가 묻지만 서버 캐시는 15초
+    // 실시간 손익 현황을 위해 수익률 테이블도 1초 주기로 앞당김
+    setInterval(fetchProfitSummary, 1000);
+    setInterval(fetchConfig, 3000);
+
+    // Initial fetch
+    fetchDashboard();
+    fetchLogs();
+    fetchTradingStats();
+    fetchKisHealth();
+    fetchProfitSummary();
+    fetchConfig();
+    fetchBankConfig();
+    fetchKisConfig();
+    fetchDiscordConfig();
+    lucide.createIcons();
+  </script>
+</body>
+</html>

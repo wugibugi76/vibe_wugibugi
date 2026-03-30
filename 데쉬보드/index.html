@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>음악제작과 실습 LMS</title>
+
+    <!-- Flatpickr Datepicker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <link rel="stylesheet" href="index.css">
+    
+    <!-- Google Fonts: Inter & Noto Serif KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Google Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="view-home">
+                    <span class="material-icons-round">home</span>
+                    <span class="nav-text">Home</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-weeks">
+                    <span class="material-icons-round">view_week</span>
+                    <span class="nav-text">Weeks</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-assignment">
+                    <span class="material-icons-round">assignment</span>
+                    <span class="nav-text">Assignments</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-materials">
+                    <span class="material-icons-round">folder_shared</span>
+                    <span class="nav-text">Materials</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-notice">
+                    <span class="material-icons-round">campaign</span>
+                    <span class="nav-text">공지사항</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-messages">
+                    <span class="material-icons-round">mail_outline</span>
+                    <span class="nav-text">Messages</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-qna">
+                    <span class="material-icons-round">help_outline</span>
+                    <span class="nav-text">Q&A</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-btn-mobile-sync" style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+                    <span class="material-icons-round nav-icon" style="color: #A39B97;">phonelink_ring</span>
+                    <span class="nav-text" style="color: #A39B97;">스마트폰 연동</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>음악제작과 실습1</h1>
+                </div>
+                
+                <div class="header-right">
+                    <div class="search-bar">
+                        <span class="material-icons-round search-icon">search</span>
+                        <input type="text" placeholder="Search courses, assignments...">
+                    </div>
+                    <div class="notification" id="header-notification">
+                        <span class="material-icons-round" id="notification-icon">notifications_active</span>
+                        <span class="badge" id="notification-badge" style="display: none;">0</span>
+                        
+                        <!-- 알림 드롭다운 컨테이너 -->
+                        <div class="notification-dropdown" id="notification-dropdown">
+                            <div class="notification-header-row">
+                                <span>최근 알림</span>
+                                <button id="btn-clear-notifications">모두 지우기</button>
+                            </div>
+                            <div class="notification-list" id="notification-list">
+                                <!-- 알림 아이템이 동적으로 들어옵니다 -->
+                                <div style="padding: 20px; text-align: center; color: #646A85; font-size: 13px;">새로운 알림이 없습니다.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="login-btn" id="header-login-btn" data-target="view-login">
+                        <span class="material-icons-round">login</span>
+                        로그인
+                    </button>
+                    <div class="user-profile" id="header-user-profile" style="display: none; align-items: center; gap: 15px;">
+                        <span class="welcome-text" id="header-user-id" style="color: #00E5FF; font-weight: 600; font-size: 15px;"></span>
+                        <button class="logout-btn" id="header-logout-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 14px; border-radius: 20px; cursor: pointer; display: flex; align-items: center; gap: 5px; font-family: inherit; font-size: 13px; transition: all 0.3s;">
+                            <span class="material-icons-round" style="font-size: 16px;">logout</span>
+                            로그아웃
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Views -->
+            <div id="view-home" class="view-section active home-dashboard-layout">
+                
+                <!-- Hero Banner -->
+                <div class="home-hero-banner">
+                    <div class="slideshow-bg" style="border-radius: var(--radius-lg);">
+                        <div class="slide" style="background-image: url('assets/bg1.png');"></div>
+                        <div class="slide" style="background-image: url('assets/bg2.png');"></div>
+                        <div class="slide" style="background-image: url('assets/bg3.png');"></div>
+                        <div class="slideshow-overlay"></div>
+                    </div>
+                    
+                    <div class="hero-content">
+                        <div class="enroll-badge"><span class="material-icons-round" style="font-size: 14px; margin-right: 5px;">mic</span> NOW ENROLLING</div>
+                        <h2 class="hero-title">음악제작과 실습1<br><span style="color: #929fff;">Music Production</span></h2>
+                        <div class="hero-buttons">
+                            <button class="start-btn" onclick="document.querySelector('[data-target=\'view-weeks\']').click()">
+                                과정 시작하기 <span class="material-icons-round" style="margin-left: 8px; font-size: 18px; vertical-align: middle;">play_arrow</span>
+                            </button>
+                            <button class="outline-btn" onclick="document.querySelector('[data-target=\'view-materials\']').click()">상세 커리큘럼</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="home-grid">
+                    <!-- Left Column -->
+                    <div class="home-grid-col-left">
+                        <!-- Weekly Progress -->
+                        <div class="home-section">
+                            <div class="section-header">
+                                <div class="section-title-wrapper">
+                                    <h3 class="section-title">주간 학습 진행 현황</h3>
+                                    <p class="section-subtitle" id="home-weekly-subtitle">이번 주 진행되는 실습 및 과제 현황입니다.</p>
+                                </div>
+                                <a href="#" class="view-all-link" data-target="view-weeks">전체 보기</a>
+                            </div>
+                            
+                            <div class="weekly-cards-grid" id="home-weekly-progress-grid">
+                                <!-- Cards injected by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Recent Assignments -->
+                        <div class="home-section">
+                            <h3 class="section-title">최근 과제</h3>
+                            <div class="assignments-list" id="home-assignments-list">
+                                <div class="assignment-item" onclick="document.querySelector('[data-target=\'view-assignment\']').click()">
+                                    <div class="assign-icon-box"><span class="material-icons-round">library_music</span></div>
+                                    <div class="assign-info">
+                                        <h4>보컬 트랙 노이즈 제거 과제</h4>
+                                        <p>Due: 2026.03.20 • Module 03</p>
+                                    </div>
+                                    <div class="assign-status tag-red">D-2 Days</div>
+                                    <span class="material-icons-round more-btn">more_vert</span>
+                                </div>
+                                <div class="assignment-item" onclick="document.querySelector('[data-target=\'view-assignment\']').click()">
+                                    <div class="assign-icon-box completed"><span class="material-icons-round">check_circle</span></div>
+                                    <div class="assign-info">
+                                        <h4>드럼 믹싱 밸런스 기초</h4>
+                                        <p>Submitted: 2026.03.11 • Module 02</p>
+                                    </div>
+                                    <div class="assign-status tag-green">Graded: A+</div>
+                                    <span class="material-icons-round more-btn">more_vert</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="home-grid-col-right">
+                        
+
+
+                        <!-- Announcements -->
+                        <div class="home-section">
+                            <div class="section-header">
+                                <h3 class="section-title">공지사항</h3>
+                                <a href="#" class="material-icons-round view-all-icon" data-target="view-notice">open_in_new</a>
+                            </div>
+                            <div class="notice-list-mini" id="home-notice-list">
+                                <!-- JS Injected, Fallback static content below -->
+                                <div class="notice-item-mini" onclick="document.querySelector('[data-target=\'view-notice\']').click()">
+                                    <div class="notice-tag">NEW</div>
+                                    <div class="notice-mini-text">
+                                        <h4>음악제작 실습 오프라인 일정 안내</h4>
+                                        <p>2026.03.01</p>
+                                    </div>
+                                </div>
+                                <div class="notice-item-mini" onclick="document.querySelector('[data-target=\'view-notice\']').click()">
+                                    <div class="notice-mini-text">
+                                        <h4 style="margin-left: 0;">기말 프로젝트 제출 가이드라인</h4>
+                                        <p style="margin-left: 0;">2026.03.01</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Messages -->
+                        <div class="home-section">
+                            <h3 class="section-title">최근 메시지 / Q&A</h3>
+                            <div class="message-card-mini" id="home-recent-message" onclick="document.querySelector('[data-target=\'view-qna\']').click()">
+                                <!-- JS Injected. Fallback static below -->
+                                <div class="msg-header">
+                                    <div class="msg-avatar"><span class="material-icons-round">support_agent</span></div>
+                                    <div class="msg-author-info">
+                                        <h4>시스템 관리자</h4>
+                                        <p>플랫폼 관련 문의는 언제든 남겨주세요.</p>
+                                    </div>
+                                    <div class="msg-time">Just now</div>
+                                </div>
+                                
+                                <button class="view-all-msg-btn" onclick="event.stopPropagation(); document.querySelector('[data-target=\'view-qna\']').click()">전체 메시지 확인</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Content Grid -->
+            <!-- Login View -->
+            <div id="view-login" class="view-section" style="display: none;">
+                <div class="login-wrapper">
+                    <!-- Login Card -->
+                    <div class="login-card" id="card-login">
+                        <div class="login-header">
+                            <span class="material-icons-round auth-icon">lock_person</span>
+                            <h2>음악제작과 실습1</h2>
+                            <p>학습을 시작하려면 로그인하세요</p>
+                        </div>
+                        
+                        <form class="login-form">
+                            <div class="input-group">
+                                <input type="text" id="loginId" name="username" placeholder="학번 / 교번" autocomplete="username" required>
+                                <span class="material-icons-round input-icon">badge</span>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" id="loginPw" name="password" placeholder="비밀번호" autocomplete="current-password" required>
+                                <span class="material-icons-round input-icon">lock_outline</span>
+                            </div>
+                            
+                            <div class="form-options">
+                                <label class="remember-me">
+                                    <input type="checkbox" id="keep-login">
+                                    <span>로그인 유지</span>
+                                </label>
+                                <a href="#" id="show-reset-password" class="forgot-password">비밀번호 재설정</a>
+                            </div>
+                            
+                            <button type="submit" class="auth-submit-btn">로그인</button>
+                            <button type="button" id="btn-admin-auto-login" class="auth-submit-btn" style="background: transparent; margin-top: 10px; border: 1px dashed rgba(0,229,255,0.4); color: #00E5FF; font-size: 13px;">
+                                <span class="material-icons-round" style="font-size: 16px; margin-right: 5px; vertical-align: middle;">admin_panel_settings</span>시스템 관리자 (교수/조교) 간편 로그인
+                            </button>
+                        </form>
+                        
+                        <p class="signup-link">초기 접속이신가요? <a href="#" id="show-set-password">비밀번호 설정</a></p>
+                    </div>
+
+                    <!-- Set Password Card -->
+                    <div class="login-card" id="card-set-password" style="display: none;">
+                        <div class="login-header">
+                            <span class="material-icons-round auth-icon">settings_suggest</span>
+                            <h2>비밀번호 설정</h2>
+                            <p>계정 생성을 위해 초기 비밀번호를 세팅합니다</p>
+                        </div>
+                        
+                        <form class="set-password-form" id="set-pw-form">
+                            <div class="input-group">
+                                <input type="text" placeholder="학번 / 교번" required>
+                                <span class="material-icons-round input-icon">badge</span>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" placeholder="새 비밀번호 입력" required>
+                                <span class="material-icons-round input-icon">lock_outline</span>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" placeholder="새 비밀번호 확인" required>
+                                <span class="material-icons-round input-icon">lock_reset</span>
+                            </div>
+                            
+                            <button type="submit" class="auth-submit-btn" style="margin-top: 15px;">설정 완료 및 저장</button>
+                        </form>
+                        
+                        <p class="signup-link"><a href="#" id="show-login-from-set">기존 아이디로 로그인 돌아가기</a></p>
+                    </div>
+
+                    <!-- Reset Password Card -->
+                    <div class="login-card" id="card-reset-password" style="display: none;">
+                        <div class="login-header">
+                            <span class="material-icons-round auth-icon">lock_reset</span>
+                            <h2>비밀번호 재설정</h2>
+                            <p>기존 학번을 확인하고 새 비밀번호로 재설정합니다</p>
+                        </div>
+                        
+                        <form class="set-password-form" id="reset-pw-form">
+                            <div class="input-group">
+                                <input type="text" placeholder="본인 학번 / 교번 확인" required>
+                                <span class="material-icons-round input-icon">badge</span>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" placeholder="새로운 비밀번호 입력" required>
+                                <span class="material-icons-round input-icon">lock_outline</span>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" placeholder="새로운 비밀번호 확인" required>
+                                <span class="material-icons-round input-icon">lock_reset</span>
+                            </div>
+                            
+                            <button type="submit" class="auth-submit-btn" style="margin-top: 15px;">새 비밀번호로 재설정</button>
+                        </form>
+                        
+                        <p class="signup-link"><a href="#" id="show-login-from-reset">로그인 화면으로 돌아가기</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Class Materials View -->
+            <div id="view-materials" class="view-section weeks-grid" style="display: none;">
+                <div class="week-folder" onclick="alert('상세 페이지가 곧 업데이트 될 예정입니다.');">
+                    <div class="folder-content-wrapper">
+                        <img src="assets/icon_headphone.png" alt="Audio icon" class="folder-icon-img">
+                        <div class="week-text-overlay">Audio</div>
+                    </div>
+                </div>
+                <div class="week-folder" onclick="alert('상세 페이지가 곧 업데이트 될 예정입니다.');">
+                    <div class="folder-content-wrapper">
+                        <img src="assets/icon_screen.png" alt="Video icon" class="folder-icon-img">
+                        <div class="week-text-overlay">Video</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages View -->
+            <div id="view-messages" class="view-section" style="display: none;">
+                <div class="message-board-container">
+
+                    <form class="message-form" id="new-message-form">
+                        <div class="input-group">
+                            <input type="text" id="msg-author" placeholder="성함을 남겨주세요" required>
+                            <span class="material-icons-round input-icon">person_outline</span>
+                        </div>
+                        <div class="input-group">
+                            <textarea id="msg-content" placeholder="이곳에 다정한 메시지를 적어주세요..." rows="12" required></textarea>
+                        </div>
+                        <button type="submit" class="post-btn">메시지 남기기</button>
+                    </form>
+
+                    <div class="message-list" id="message-list-container">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notice View -->
+            <div id="view-notice" class="view-section" style="display: none;">
+                <div class="notice-board-container">
+                    
+                    <div class="notice-header-bar">
+                        <h2 class="notice-title">수업 공지사항</h2>
+                        <div class="notice-title-underline"></div>
+                    </div>
+                    
+                    <!-- Search Filter -->
+                    <div class="notice-search-wrap">
+                        <div class="search-box">
+                            <select class="notice-select">
+                                <option>제목</option>
+                                <option>내용</option>
+                                <option>작성자</option>
+                            </select>
+                            <input type="text" class="notice-search-input" placeholder="검색어를 입력하세요">
+                            <button class="notice-search-btn">
+                                <span class="material-icons-round">search</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+
+                    <!-- Admin Notice Form -->
+                    <div class="admin-notice-form-container">
+                        <h3 style="color: #00E5FF; margin-bottom: 15px; font-size: 16px;"><span class="material-icons-round" style="vertical-align: middle;">campaign</span> 새 공지사항 작성 (관리자 전용)</h3>
+                        <form id="new-notice-form" class="notice-form">
+                            <div class="form-row">
+                                <input type="text" id="notice-author" placeholder="작성자 (예: 담당교수, 조교)" required style="flex: 1;">
+                                <input type="text" id="notice-title" placeholder="공지사항 제목" required style="flex: 3;">
+                            </div>
+                            <div class="form-row">
+                                <textarea id="notice-content" placeholder="공지 내용을 입력하세요..." rows="4" required style="width: 100%;"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 10px;">
+                                <button type="submit" class="post-btn" style="padding: 10px 20px; font-size: 14px;">공지 등록하기</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Notice Table -->
+                    <div class="notice-table-container">
+                        <table class="notice-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-num">번호</th>
+                                    <th class="col-title">제목</th>
+                                    <th class="col-author">작성자</th>
+                                    <th class="col-date">작성일</th>
+                                    <th class="col-views">조회수</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 동적으로 추가되는 공지사항만 표시됩니다 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Notice Form Toggle Button (Admin Only) -->
+                    <div style="text-align: right; margin-top: 15px;" class="admin-write-btn-wrapper">
+                        <button id="btn-show-notice-form" class="post-btn" style="display: none; background: #00E5FF; color: #000; font-weight: bold; border-radius: 8px; padding: 10px 20px; font-size: 14px;">
+                            <span class="material-icons-round" style="vertical-align: bottom; font-size: 18px;">edit</span> 작성하기
+                        </button>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="pagination">
+                        <button class="page-btn"><span class="material-icons-round">keyboard_double_arrow_left</span></button>
+                        <button class="page-btn"><span class="material-icons-round">chevron_left</span></button>
+                        <button class="page-num active">1</button>
+                        <button class="page-num">2</button>
+                        <button class="page-num">3</button>
+                        <button class="page-num">4</button>
+                        <button class="page-num">5</button>
+                        <button class="page-num">6</button>
+                        <button class="page-num">7</button>
+                        <button class="page-num">8</button>
+                        <button class="page-num">9</button>
+                        <button class="page-num">10</button>
+                        <button class="page-btn"><span class="material-icons-round">chevron_right</span></button>
+                        <button class="page-btn"><span class="material-icons-round">keyboard_double_arrow_right</span></button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Q&A View -->
+            <div id="view-qna" class="view-section" style="display: none;">
+                <div class="qna-board-container">
+                    
+                    <div class="qna-header-bar">
+                        <h2 class="notice-title">질문과 답변 (Q&A)</h2>
+                        <div class="notice-title-underline"></div>
+                    </div>
+                    
+                    <div class="qna-grid">
+                        <!-- Left: Question Section -->
+                        <div class="qna-question-section">
+                            <h3><span class="material-icons-round text-accent">edit_note</span> 질문 남기기</h3>
+                            <p class="qna-desc">궁금한 점을 자유롭게 남겨주세요. 수업 조교와 교수님이 확인 후 답변을 달아드립니다.</p>
+                            
+                            <form class="qna-form" id="new-qna-form">
+                                <div class="input-group">
+                                    <input type="text" id="qna-author" placeholder="이름 또는 학번" required>
+                                    <span class="material-icons-round input-icon">person_outline</span>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="qna-title" placeholder="어떤 점이 궁금하신가요? (제목)" required>
+                                </div>
+                                <div class="input-group">
+                                    <textarea id="qna-content" placeholder="질문 내용을 자세히 적어주시면 더 정확한 답변을 드릴 수 있습니다..." rows="8" required></textarea>
+                                </div>
+                                <label class="qna-private-label">
+                                    <input type="checkbox" id="qna-private">
+                                    <span>비밀글로 설정 (작성자와 관리자만 확인 가능)</span>
+                                </label>
+                                <button type="submit" class="post-btn">질문 등록하기</button>
+                            </form>
+                        </div>
+
+                                                <!-- Right: Answer Section (FAQ & Answers) -->
+                        <div class="qna-answer-section">
+                            <h3><span class="material-icons-round text-accent">question_answer</span> 자주 묻는 질문 및 기존 답변</h3>
+                            <div class="qna-accordion-list" id="qna-list-container">
+                                
+                                <details class="qna-item">
+                                    <summary class="qna-summary">
+                                        <div class="q-icon">Q</div>
+                                        <div class="q-title">오프라인 실습실 예약은 어디서 하나요?</div>
+                                        <span class="material-icons-round expand-icon">expand_more</span>
+                                    </summary>
+                                    <div class="qna-answer">
+                                        <div class="a-icon">A</div>
+                                        <div class="a-text">
+                                            <strong>관리자</strong> <span class="a-date">2026.03.25</span><br>
+                                            오프라인 실습실(A스튜디오, B스튜디오) 예약은 매주 월요일 오전 10시에 학교 포털 시스템을 통해 일괄 신청받습니다.<br>
+                                            자세한 안내는 공지사항의 '[ 일반공지 ] 음악제작 실습(1) - 개인정보 및 안전관리지침'을 참고해 주세요.
+                                        </div>
+                                    </div>
+                                </details>
+
+                                <details class="qna-item">
+                                    <summary class="qna-summary">
+                                        <div class="q-icon">Q</div>
+                                        <div class="q-title">맥(Mac) 외에 윈도우 환경에서도 실습이 가능한가요?</div>
+                                        <span class="material-icons-round expand-icon">expand_more</span>
+                                    </summary>
+                                    <div class="qna-answer">
+                                        <div class="a-icon">A</div>
+                                        <div class="a-text">
+                                            <strong>담당교수</strong> <span class="a-date">2026.03.11</span><br>
+                                            네, 가능합니다. 본 수업은 운영체제와 관계없이 동작하는 크로스플랫폼 DAW를 위주로 진행됩니다.<br>
+                                            다만 일부 플러그인(로직 프로 내장 악기 등)은 맥 전용일 수 있으므로, 윈도우 사용자는 대체 플러그인 가이드를 확인 바랍니다.
+                                        </div>
+                                    </div>
+                                </details>
+
+                                <details class="qna-item">
+                                    <summary class="qna-summary">
+                                        <div class="q-icon">Q</div>
+                                        <div class="q-title">과제 파일 업로드 용량 제한이 있나요?</div>
+                                        <span class="material-icons-round expand-icon">expand_more</span>
+                                    </summary>
+                                    <div class="qna-answer">
+                                        <div class="a-icon">A</div>
+                                        <div class="a-text">
+                                            <strong>수업조교</strong> <span class="a-date">2026.03.04</span><br>
+                                            과제 게시판을 통한 업로드는 최대 50MB까지 지원됩니다.<br>
+                                            영상 파일이나 고용량 멀티트랙 세션 파일의 경우, 클라우드 링크(구글드라이브 등)를 텍스트로 제출해 주시기 바랍니다.
+                                        </div>
+                                    </div>
+                                </details>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NEW: Realtime Q&A Discussion Board -->
+                    <div class="qna-board-history" style="margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 35px;">
+                        <h3 style="display:flex; align-items:center; gap:10px; font-size: 20px; font-weight:700; color: #fff; margin-bottom: 25px;"><span class="material-icons-round text-accent">forum</span> 실시간 학생 Q&A </h3>
+                        <div id="qna-history-container" class="qna-history-list" style="display:flex; flex-direction:column; gap:15px;">
+                            <!-- JS Inject -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Assignment View -->
+            <div id="view-assignment" class="view-section" style="display: none;">
+                <div class="assignment-board-container">
+                    
+                    <div class="assignment-header-bar">
+                        <h2 class="notice-title">과제 제출 (Assignments)</h2>
+                        <div class="notice-title-underline"></div>
+
+                    <!-- Admin Assignment Create Button and Form -->
+                    <div style="text-align: right; margin-bottom: 20px;" class="admin-assignment-btn-wrapper">
+                        <button id="btn-show-assignment-form" class="post-btn admin-only-btn" style="background: #FF6B6B; color: #fff; font-weight: bold; border-radius: 8px; padding: 10px 20px; font-size: 14px; display: none;">
+                            <span class="material-icons-round" style="vertical-align: bottom; font-size: 18px;">assignment_add</span> 과제 출제하기
+                        </button>
+                    </div>
+
+                    <div class="admin-assignment-form-container" style="display: none; background: rgba(0, 0, 0, 0.4); border: 1px dashed rgba(255, 107, 107, 0.5); border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+                        <h3 style="color: #FF6B6B; margin-bottom: 15px; font-size: 16px;"><span class="material-icons-round" style="vertical-align: middle;">assignment</span> 주차별 신규 과제 등록 (관리자 전용)</h3>
+                        <form id="new-assignment-create-form" class="notice-form">
+                            <div class="form-row">
+                                <select id="assign-create-week" required style="flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 12px; border-radius: 8px;">
+                                    <option value="" disabled selected>주차 선택</option>
+                                    <option value="1">1주차</option>
+                                    <option value="2">2주차</option>
+                                    <option value="3">3주차</option>
+                                    <option value="4">4주차</option>
+                                    <option value="5">5주차</option>
+                                    <option value="6">6주차</option>
+                                    <option value="7">7주차</option>
+                                    <option value="8">8주차 (중간평가)</option>
+                                </select>
+                                <input type="text" id="assign-create-title" placeholder="출제할 과제 제목" required style="flex: 3; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 12px; border-radius: 8px;">
+                                <input type="date" id="assign-create-deadline" required style="flex: 2; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 12px; border-radius: 8px;">
+                            </div>
+                            <div class="form-row" style="margin-top: 10px;">
+                                <textarea id="assign-create-content" placeholder="과제 상세 가이드라인 및 설명..." rows="4" required style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 12px; border-radius: 8px;"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 10px;">
+                                <button type="submit" class="post-btn" style="background: #FF6B6B; padding: 10px 20px; font-size: 14px;">출제 확정 및 학생 알람 보내기</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    </div>
+                    
+                    <div class="assignment-grid">
+                        
+                        <!-- Left: Upload Info & Guidelines -->
+                        <div class="assignment-info-section">
+                            <h3><span class="material-icons-round text-accent">info</span> 제출 안내</h3>
+                            <ul class="assignment-guidelines">
+                                <li><strong>제출 기한:</strong> 각 주차별 일요일 자정(23:59)까지</li>
+                                <li><strong>파일 형식:</strong> 오디오 파일(.wav, .mp3), 프로젝트 압축파일(.zip)</li>
+                                <li><strong>용량 제한:</strong> 최대 500MB (초과 시 클라우드 링크 첨부)</li>
+                                <li><strong>유의사항:</strong> 파일명은 반드시 `학번_이름_주차.zip` 형식으로 업로드해 주세요.</li>
+                            </ul>
+                            
+                            
+                            <div class="assignment-history" id="active-assignments-container" style="margin-bottom: 25px;">
+                                <h4 style="color: #FF6B6B; display:flex; align-items:center; gap:5px;"><span class="material-icons-round">campaign</span> 현재 출제된 제출 과제</h4>
+                                <div id="active-assign-list">
+                                    <!-- Dynamic items -->
+                                    <div style="color:#646A85; padding: 10px; font-size:13px; text-align:center;">현재 등록된 신규 과제가 없습니다.</div>
+                                </div>
+                            </div>
+                            
+                            <div class="assignment-history">
+                                <h4>최근 내 제출 내역</h4>
+                                <div class="history-item success">
+                                    <span class="material-icons-round">check_circle</span>
+                                    <span>[1주차] 20261234_김바이브_1주차과제.wav</span>
+                                    <span class="history-date">03.05 완료</span>
+                                </div>
+                                <div class="history-item pending">
+                                    <span class="material-icons-round">schedule</span>
+                                    <span>[2주차] 과제 미제출</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Upload Form -->
+                        <div class="assignment-upload-section">
+                            <h3><span class="material-icons-round text-accent">cloud_upload</span> 파일 업로드</h3>
+                            <form class="assignment-form" id="assignment-upload-form">
+                                
+                                <div class="form-row">
+                                    <div class="input-group half-width">
+                                        <input type="text" id="assign-student-id" placeholder="학번 (예: 20261234)" required>
+                                        <span class="material-icons-round input-icon">badge</span>
+                                    </div>
+                                    <div class="input-group half-width">
+                                        <input type="text" id="assign-name" placeholder="이름 (예: 홍길동)" required>
+                                        <span class="material-icons-round input-icon">person_outline</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <select class="assignment-select" id="assign-week" required>
+                                        <option value="" disabled selected>제출할 주차를 선택하세요</option>
+                                        <option value="1">1주차 과제</option>
+                                        <option value="2">2주차 과제</option>
+                                        <option value="3">3주차 과제</option>
+                                        <option value="4">4주차 과제</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="file-drop-zone" id="file-drop-zone">
+                                    <input type="file" id="assign-file" class="file-input" hidden>
+                                    <div class="drop-zone-content">
+                                        <span class="material-icons-round upload-icon">upload_file</span>
+                                        <p class="drop-title">여기로 파일을 드래그하거나 클릭하여 로드하세요</p>
+                                        <p class="drop-desc">WAV, MP3, ZIP 형식 지원 (최대 500MB)</p>
+                                        <button type="button" class="browse-btn" onclick="document.getElementById('assign-file').click();">컴퓨터에서 찾기</button>
+                                        <p id="file-name-display" class="file-name-display"></p>
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <textarea id="assign-memo" placeholder="교수님이나 조교님께 남길 메모가 있다면 적어주세요 (선택)" rows="2"></textarea>
+                                </div>
+                                
+                                <button type="submit" class="post-btn submit-assignment-btn">과제 제출하기</button>
+                            </form>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-weeks" class="view-section weeks-grid" style="display: none;">
+                <!-- 15 Folders will be generated by JavaScript -->
+            </div>
+
+            <div id="view-week-detail" class="view-section week-detail-layout" style="display: none;">
+                <div class="detail-top-bar">
+                    <button class="back-btn" data-target="view-weeks">
+                        <span class="material-icons-round">arrow_back_ios_new</span>
+                        <span>주차 목록</span>
+                    </button>
+                    <h2 id="current-week-title">1주차 콘텐츠</h2>
+                </div>
+                <div class="dashboard-grid inner-grid syllabus-layout">
+                    <!-- Left Column: Syllabus Data Display -->
+                    <section class="syllabus-section">
+                        <h2 style="margin-bottom: 10px;">강의계획서 상세내용</h2>
+                        <div class="syllabus-card" style="background: rgba(43, 43, 64, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 30px; margin-top: 15px; min-height: 250px;">
+                            <div class="syllabus-header" style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 20px;">
+                                <span class="material-icons-round auth-icon" style="background: linear-gradient(135deg, #00E5FF, #007BFF); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-size: 28px;">menu_book</span>
+                                <h3 id="detail-week-theme" style="margin: 0; font-size: 22px; color: #fff; flex: 1;">주제 랜더링</h3>
+                                <div class="date-tag tag-blue" id="detail-week-date" style="padding: 6px 14px; border-radius: 12px;">03/03~03/09</div>
+                            </div>
+                            <div class="syllabus-body">
+                                <h4 style="color: #00E5FF; font-size: 16px; margin: 0 0 12px 0;">단위 수업 목표</h4>
+                                <p id="detail-week-objective" style="color: #d0d0e0; line-height: 1.7; margin: 0; font-size: 15px;">목표 랜더링</p>
+                            </div>
+                        </div>
+                    </section>
+                    
+                    <!-- Right Column: Interactive Resources -->
+                    <section class="deadlines-section">
+                        <h2>학습 자료 및 활동</h2>
+                        <div class="deadlines-list">
+                            <div class="deadline-card" style="cursor: pointer; transition: transform 0.2s;" onclick="alert('영상 강의 시스템은 아직 연결되지 않았습니다.')" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <div class="deadline-info">
+                                    <h4>온라인 강의 영상 보기</h4>
+                                    <div class="priority-tag" style="background: rgba(0, 229, 255, 0.15); color: #00E5FF;">동영상 학습</div>
+                                </div>
+                                <span class="material-icons-round" style="color: #00E5FF; font-size: 28px;">play_circle</span>
+                            </div>
+                            
+                            <div class="deadline-card" style="cursor: pointer; transition: transform 0.2s;" onclick="alert('첨부된 수업 자료가 없습니다.')" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <div class="deadline-info">
+                                    <h4>주차별 교안 다운로드</h4>
+                                    <div class="priority-tag" style="background: rgba(108, 93, 211, 0.15); color: #6C5DD3;">PDF 자료</div>
+                                </div>
+                                <span class="material-icons-round" style="color: #6C5DD3; font-size: 28px;">download_for_offline</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Script loaded for interactive views -->
+    <script src="script.js"></script>
+
+<!-- Mobile Sync Modal -->
+<div id="modal-mobile-sync" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; isolation: isolate;">
+    <div style="background: #1A1120; padding: 30px; border-radius: 12px; width: 440px; text-align: center; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+        <h2 style="margin-bottom: 15px; color: #fff;"><span class="material-icons-round" style="vertical-align: middle; color: #FF8E53;">phonelink_ring</span> 스마트폰 알림 연동 시스템</h2>
+        <div style="color: #A39B97; margin-bottom: 25px; font-size: 14px; text-align: left; line-height: 1.6; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px;">
+            <strong style="color: #fff;">[ 연동 프로세싱 방법 ]</strong><br>
+            1. 스마트폰(iPhone/안드로이드) 앱마켓에서 <b>'ntfy'</b> 앱(무료)을 다운받으세요.<br>
+            2. 앱에서 우측 하단 <b>'+'</b> 버튼을 누르고, 남들이 모르는 나만의 <u>영문/숫자 아이디</u>(예: vibe_hong_26)를 입력하여 <b>Subscribe(구독)</b> 하세요.<br>
+            3. 방금 스마트폰에 입력한 그 아이디를 아래 빈칸에 작성하세요.<br>
+            4. 이제 홈페이지에 글(과제, Q&A)이 올라오면 내 폰으로 즉각 푸시 알람이 옵니다!
+        </div>
+        <input type="text" id="sync-topic-input" placeholder="예) vibe_hong_26" style="width: 100%; padding: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 8px; font-size: 16px;">
+        <button id="btn-save-sync" style="background: linear-gradient(135deg, #FF6B6B, #FF8E53); color: #fff; font-weight: bold; border: none; padding: 15px 20px; border-radius: 8px; cursor: pointer; width: 100%; margin-bottom: 10px; transition: transform 0.2s;">연동 시작 및 테스트 알람 보내기 🚀</button>
+        <button id="btn-close-sync" style="background: transparent; color: #A39B97; border: 1px solid rgba(255,255,255,0.1); padding: 12px 20px; border-radius: 8px; cursor: pointer; width: 100%; transition: background 0.2s;">닫기</button>
+    </div>
+</div>
+
+</body>
+</html>
